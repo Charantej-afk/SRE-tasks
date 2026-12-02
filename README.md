@@ -98,9 +98,7 @@ flowchart TB
 
 Create a new GitHub repository (e.g. `k3d-sre-monitoring-lab`), open it in Codespaces, and confirm Docker is available.
 
-**📸 SCREENSHOT 1 — Repository created and Codespace opened**
-
-> `![Screenshot 01](./screenshots/01-codespace-opened.png)`
+> `<img width="1915" height="1000" alt="image" src="https://github.com/user-attachments/assets/eadd6d5a-9425-453a-aba9-765ca948601c" />`
 
 ### Step 2: Verify Prerequisite Tooling
 
@@ -111,9 +109,7 @@ kubectl version --client
 helm version --short
 ```
 
-**📸 SCREENSHOT 2 — Tool version outputs (docker, kubectl, helm)**
-
-> `![Screenshot 02](./screenshots/02-tool-versions.png)`
+> `<img width="725" height="757" alt="image" src="https://github.com/user-attachments/assets/8107ae7e-024e-4d99-820c-e141eab41c07" />`
 
 ---
 
@@ -128,9 +124,7 @@ curl -s https://raw.githubusercontent.com/k3d-io/k3d/main/install.sh | bash
 k3d version
 ```
 
-**📸 SCREENSHOT 3 — `k3d version` output after installation**
-
-> `![Screenshot 03](./screenshots/03-k3d-version.png)`
+> `<img width="1100" height="290" alt="image" src="https://github.com/user-attachments/assets/bd46a262-e3a0-4227-b2b5-e4c240292367" />`
 
 ### Step 2: Create the Cluster
 
@@ -147,9 +141,7 @@ Flag meanings:
 - `--agents 0` — no additional worker nodes.
 - `--disable=traefik@server:0` — disables the default Traefik ingress controller.
 
-**📸 SCREENSHOT 4 — `k3d cluster create` output**
-
-> `![Screenshot 04](./screenshots/04-k3d-cluster-create.png)`
+> `<img width="1073" height="645" alt="image" src="https://github.com/user-attachments/assets/102752b8-1b04-4dc5-98af-267ad3cb7760" />`
 
 ### Step 3: Verify the Cluster
 
@@ -161,13 +153,7 @@ kubectl get pods -A
 
 Wait until the system pods reach the `Running` state.
 
-**📸 SCREENSHOT 5 — `kubectl get nodes -o wide` (node Ready)**
-
-> `![Screenshot 05](./screenshots/05-kubectl-get-nodes.png)`
-
-**📸 SCREENSHOT 6 — `kubectl get pods -A` (system pods Running)**
-
-> `![Screenshot 06](./screenshots/06-kubectl-get-pods-all.png)`
+> `<img width="1073" height="670" alt="image" src="https://github.com/user-attachments/assets/cf755cc8-4b28-4d16-a48b-f56e4cda959c" />`
 
 ---
 
@@ -182,9 +168,7 @@ helm repo update
 helm repo list
 ```
 
-**📸 SCREENSHOT 7 — `helm repo list` showing both repositories**
-
-> `![Screenshot 07](./screenshots/07-helm-repo-list.png)`
+> `<img width="1077" height="327" alt="image" src="https://github.com/user-attachments/assets/ad7b12f1-612b-44e0-bd60-ef3cb96f2ffa" />`
 
 ### Step 2: Create the Monitoring Namespace
 
@@ -193,9 +177,7 @@ kubectl create namespace monitoring
 kubectl get namespaces
 ```
 
-**📸 SCREENSHOT 8 — `kubectl get namespaces` with `monitoring` present**
-
-> `![Screenshot 08](./screenshots/08-kubectl-get-namespaces.png)`
+> `<img width="877" height="233" alt="image" src="https://github.com/user-attachments/assets/5ad49be0-7a4f-4069-b790-e8e9abb7ab5b" />`
 
 ---
 
@@ -239,9 +221,7 @@ server:
 
 > **Important:** The keys must match the chart's actual value keys. `pushgateway:` and `nodeExporter:` are **wrong** for this chart — Helm silently ignores unknown keys, and the Pushgateway pod will still be deployed. Use `prometheus-pushgateway:` and `prometheus-node-exporter:` as shown above.
 
-**📸 SCREENSHOT 9 — `prometheus-values.yaml` file contents**
-
-> `![Screenshot 09](./screenshots/09-prometheus-values-file.png)`
+> `<img width="867" height="977" alt="image" src="https://github.com/user-attachments/assets/4f4405a1-3fa6-4bdf-b6c3-2cf1e1c7c36a" />`
 
 ### Step 2: Install Prometheus
 
@@ -251,9 +231,7 @@ helm upgrade --install prometheus prometheus-community/prometheus \
   --values prometheus-values.yaml
 ```
 
-**📸 SCREENSHOT 10 — Helm install output for Prometheus**
-
-> `![Screenshot 10](./screenshots/10-prometheus-helm-install.png)`
+> `<img width="1083" height="722" alt="image" src="https://github.com/user-attachments/assets/a19eb4e3-cb29-4d42-82a2-f39001d520da" />`
 
 ### Step 3: Verify Pods
 
@@ -263,9 +241,7 @@ kubectl get pods -n monitoring
 
 Expected components: Prometheus Server, Node Exporter, Kube State Metrics (no Pushgateway, no Alertmanager).
 
-**📸 SCREENSHOT 11 — `kubectl get pods -n monitoring` (all Running)**
-
-> `![Screenshot 11](./screenshots/11-monitoring-pods.png)`
+> `<img width="772" height="155" alt="image" src="https://github.com/user-attachments/assets/5b0285d4-ed98-4e20-a686-ab62d257381c" />`
 
 ### Step 4: Verify Services, Deployments and DaemonSets
 
@@ -277,13 +253,7 @@ kubectl get daemonsets -n monitoring
 
 The Prometheus server service is exposed internally via ClusterIP on port 80. Node Exporter runs as a **DaemonSet**, not a Deployment.
 
-**📸 SCREENSHOT 12 — `kubectl get svc -n monitoring`**
-
-> `![Screenshot 12](./screenshots/12-monitoring-services.png)`
-
-**📸 SCREENSHOT 13 — Deployments and DaemonSets in `monitoring`**
-
-> `![Screenshot 13](./screenshots/13-monitoring-deployments-daemonsets.png)`
+> `<img width="1072" height="371" alt="image" src="https://github.com/user-attachments/assets/f2706eb2-0f73-44ff-bec0-c972001445c5" />`
 
 ---
 
@@ -344,9 +314,7 @@ datasources:
 
 > **Security note:** These credentials are for a disposable learning lab only. Never reuse them in production. Replace hardcoded credentials with Kubernetes Secrets or a proper secret-management solution, and never commit real credentials to a public repository.
 
-**📸 SCREENSHOT 14 — `grafana-values.yaml` file contents**
-
-> `![Screenshot 14](./screenshots/14-grafana-values-file.png)`
+> `<img width="700" height="873" alt="image" src="https://github.com/user-attachments/assets/a052bbd8-2245-4d5d-9bfc-e67961220be0" />`
 
 ### Step 2: Install Grafana
 
@@ -356,9 +324,7 @@ helm upgrade --install grafana grafana/grafana \
   --values grafana-values.yaml
 ```
 
-**📸 SCREENSHOT 15 — Helm install output for Grafana**
-
-> `![Screenshot 15](./screenshots/15-grafana-helm-install.png)`
+> `<img width="1080" height="737" alt="image" src="https://github.com/user-attachments/assets/f479abfc-967a-48f4-999b-84227e7f24d5" />`
 
 ### Step 3: Verify Grafana
 
@@ -369,9 +335,7 @@ kubectl get svc -n monitoring
 
 Confirm the Grafana pod reaches `1/1 Running` and the service is ClusterIP on port 80.
 
-**📸 SCREENSHOT 16 — Grafana pod and service**
-
-> `![Screenshot 16](./screenshots/16-grafana-pod-service.png)`
+> `<img width="1008" height="326" alt="image" src="https://github.com/user-attachments/assets/a9825542-5e76-4f8f-bdda-cc1ad40441e7" />`
 
 ---
 
@@ -385,9 +349,7 @@ kubectl port-forward -n monitoring svc/grafana 3000:80
 
 This forwards local port `3000` to port `80` of the Grafana service. Then open the forwarded port from the Codespaces **Ports** tab.
 
-**📸 SCREENSHOT 17 — Port forwarding active and port visibility in Codespaces**
-
-> `![Screenshot 17](./screenshots/17-port-forward-grafana.png)`
+> `<img width="966" height="127" alt="image" src="https://github.com/user-attachments/assets/c1446f5b-bb7d-4d30-a446-225266212503" />`
 
 ### Step 2: Log In
 
@@ -396,13 +358,9 @@ This forwards local port `3000` to port `80` of the Grafana service. Then open t
 | Username | `admin` |
 | Password | `admin123` |
 
-**📸 SCREENSHOT 18 — Grafana login page**
+> `<img width="1917" height="917" alt="image" src="https://github.com/user-attachments/assets/f4918341-5680-4111-b368-f68edcd0c15f" />`
 
-> `![Screenshot 18](./screenshots/18-grafana-login.png)`
-
-**📸 SCREENSHOT 19 — Grafana home page after login**
-
-> `![Screenshot 19](./screenshots/19-grafana-home.png)`
+> `<img width="1862" height="1007" alt="image" src="https://github.com/user-attachments/assets/6196a6a9-8f86-4af8-a7b1-41dee2f2110d" />`
 
 ### Step 3: Verify the Prometheus Data Source
 
@@ -416,9 +374,7 @@ http://prometheus-server.monitoring.svc.cluster.local
 
 Click **Save & test**.
 
-**📸 SCREENSHOT 20 — Data source configuration with "Save & test" success message**
-
-> `![Screenshot 20](./screenshots/20-grafana-datasource-test.png)`
+> `<img width="1917" height="967" alt="image" src="https://github.com/user-attachments/assets/57c12fc0-1133-4985-a50d-1ad978c5fe83" />`
 
 ---
 
@@ -435,9 +391,7 @@ up
 - `1` = scrape succeeded
 - `0` = scrape failed
 
-**📸 SCREENSHOT 21 — `up` query results**
-
-> `![Screenshot 21](./screenshots/21-query-up.png)`
+> `<img width="1906" height="1002" alt="image" src="https://github.com/user-attachments/assets/8555778a-cac7-4415-afe5-fed952abd405" />`
 
 ### Query 2: Node Exporter Metrics
 
@@ -447,9 +401,7 @@ node_uname_info
 
 Verifies Node Exporter is exposing node information (system, architecture).
 
-**📸 SCREENSHOT 22 — `node_uname_info` query results**
-
-> `![Screenshot 22](./screenshots/22-query-node-uname-info.png)`
+> `<img width="1896" height="1018" alt="image" src="https://github.com/user-attachments/assets/cf63c418-fd3b-41be-a83a-ba8b4e73ff1b" />`
 
 ### Query 3: Kube State Metrics
 
@@ -459,9 +411,7 @@ kube_pod_info
 
 Verifies Kube State Metrics is exposing Kubernetes pod information.
 
-**📸 SCREENSHOT 23 — `kube_pod_info` query results**
-
-> `![Screenshot 23](./screenshots/23-query-kube-pod-info.png)`
+> `<img width="1907" height="1005" alt="image" src="https://github.com/user-attachments/assets/24c8500a-2ecb-40e1-9608-d10f61accee5" />`
 
 ### Results Summary
 
@@ -471,49 +421,6 @@ Verifies Kube State Metrics is exposing Kubernetes pod information.
 - Grafana can successfully query Prometheus.
 
 ---
-
-## 11. Troubleshooting Notes
-
-### Pushgateway Deployed Despite Being Disabled
-
-**Symptom:** The Pushgateway pod was created even though the values file appeared to disable it.
-
-**Cause:** The keys used did not match the keys expected by the Prometheus Community Helm chart. Helm silently ignores unrecognized keys, so the chart's defaults stayed in effect.
-
-**Diagnostic commands:**
-
-```bash
-helm get values prometheus -n monitoring
-helm get values prometheus -n monitoring --all
-```
-
-**Fix:** Replace the incorrect keys with the chart's real keys:
-
-```yaml
-prometheus-pushgateway:
-  enabled: false
-
-prometheus-node-exporter:
-  enabled: true
-```
-
-Then re-sync and re-apply:
-
-```bash
-git pull origin main
-cat prometheus-values.yaml
-
-helm upgrade prometheus prometheus-community/prometheus \
-  --namespace monitoring \
-  --values prometheus-values.yaml
-
-helm get values prometheus -n monitoring
-kubectl get pods -n monitoring
-```
-
-**📸 SCREENSHOT 24 — `helm get values` output before/after the fix (optional)**
-
-> `![Screenshot 24](./screenshots/24-helm-get-values.png)`
 
 ### Key Learnings
 
@@ -533,7 +440,7 @@ kubectl get pods -n monitoring
 
 ---
 
-## 12. Final Verification Checklist
+## 11. Final Verification Checklist
 
 | Verification | Result |
 |---|---|
@@ -554,23 +461,22 @@ kubectl get pods -n monitoring
 | `node_uname_info` query executed | ☐ |
 | `kube_pod_info` query executed | ☐ |
 
-**📸 SCREENSHOT 25 — Final state: `kubectl get pods -n monitoring` / Grafana Explore summary**
-
-> `![Screenshot 25](./screenshots/25-final-state.png)`
+> `<img width="857" height="243" alt="image" src="https://github.com/user-attachments/assets/f744262e-32d1-445d-9d74-d0592432758f" />`
 
 ---
 
-## 13. Cleanup
+## 12. Cleanup
 
 Delete the cluster when finished to free resources:
 
 ```bash
 k3d cluster delete k3d-sre-lab
 ```
+> `<img width="922" height="192" alt="image" src="https://github.com/user-attachments/assets/5c016d1e-6245-410f-a3e0-0a9aad675827" />`
 
 ---
 
-## 14. Limitations and Future Improvements
+## 13. Limitations and Future Improvements
 
 Intentionally out of scope for this lab:
 
@@ -592,7 +498,7 @@ Possible future improvements:
 
 ---
 
-## 15. Conclusion
+## 14. Conclusion
 
 This lab demonstrated how to build a lightweight Kubernetes monitoring environment using K3d, Prometheus, Node Exporter, Kube State Metrics and Grafana.
 
@@ -604,4 +510,4 @@ The lab also provided practical experience with Kubernetes Deployments, Services
 
 ---
 
-**Tools used:** K3d | K3s | Kubernetes | Helm | Prometheus | Node Exporter | Kube State Metrics | Grafana | GitHub Codespaces
+**Tools used:** Docker | K3d | K3s | Kubernetes | Helm | Prometheus | Node Exporter | Kube State Metrics | Grafana | GitHub Codespaces
