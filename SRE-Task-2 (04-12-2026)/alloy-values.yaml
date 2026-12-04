@@ -1,0 +1,65 @@
+# ==============================================================================
+# Grafana Alloy Helm Values (Kubernetes Pod Log Collection -> Loki)
+# ==============================================================================
+
+alloy:
+  configMap:
+    # 'content' holds the River/Alloy pipeline configuration mounted into the pod
+    # as config.alloy. Alloy executes these four blocks as a left-to-right pipeline:
+    # 1. Discover pods -> 2. Clean/attach labels -> 3. Tail logs -> 4. Push to Loki
+    content: |
+      // ------- 1. Pod Discovery (Kubernetes API Service Discovery) -------
+      // Queries the Kubernetes API server for all running pods across the cluster
+      // and exposes their metadata (__meta_kubernetes_*) as scrape targets.
+      discovery.kubernetes "pods" {
+        role = "pod"
+      }
+
+      // ------- 2. Label Relabeling (Metadata -> Clean Loki Stream Labels) -------
+      // Converts raw Kubernetes discovery metadata into clean, queryable Loki labels
+      // so you can filter logs in Grafana using {namespace="monitoring"} or {pod="..."}.
+      discovery.relabel "pod_logs" {
+        targets = discovery.kubernetes.pods.targets
+
+        // Maps the pod's Kubernetes namespace to the 'namespace' Loki label
+        rule {
+          source_labels = ["__meta_kubernetes_namespace"]
+          target_label  = "namespace"
+        }
+
+        // Maps the pod's exact name (e.g., loki-0) to the 'pod' Loki label
+        rule {
+          source_labels = ["__meta_kubernetes_pod_name"]
+          target_label  = "pod"
+        }
+
+        // Maps the container name inside the pod to the 'container' Loki label
+        rule {
+          source_labels = ["__meta_kubernetes_pod_container_name"]
+          target_label  = "container"
+        }
+
+        // Combines namespace and container name (e.g., "monitoring/loki") into a 'job' label
+        rule {
+          source_labels = ["__meta_kubernetes_namespace", "__meta_kubernetes_pod_container_name"]
+          separator     = "/"
+          target_label  = "job"
+        }
+      }
+
+      // ------- 3. Log Collection (Kubernetes Pod Log Tailer) -------
+      // Reads stdout/stderr logs from every discovered pod container via the
+      // Kubernetes API and forwards those log entries to the Loki writer block.
+      loki.source.kubernetes "pods" {
+        targets    = discovery.relabel.pod_logs.output
+        forward_to = [loki.write.default.receiver]
+      }
+
+      // ------- 4. Log Destination (Push Logs to Loki) -------
+      // Batches incoming log entries and sends them over HTTP to the Loki Service
+      // inside the monitoring namespace on Loki's default HTTP port 3100.
+      loki.write "default" {
+        endpoint {
+          url = "http://loki.monitoring.svc.cluster.local:3100/loki/api/v1/push"
+        }
+      }
