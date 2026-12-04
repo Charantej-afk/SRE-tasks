@@ -83,9 +83,7 @@ flowchart TB
 
 Create a new GitHub repository (e.g. `loki-grafana-lab`), open it in Codespaces, and confirm Docker is available.
 
-**📸 SCREENSHOT 1 — Repository created and Codespace opened**
-
-> `![Screenshot 01](./screenshots/01-codespace-opened.png)`
+![Screenshot 1](./screenshots/1.png)
 
 ### Step 2: Verify Prerequisite Tooling
 
@@ -95,9 +93,7 @@ kubectl version --client
 helm version --short
 ```
 
-**📸 SCREENSHOT 2 — Tool version outputs**
-
-> `![Screenshot 02](./screenshots/02-tool-versions.png)`
+![Screenshot 2](./screenshots/2.png)
 
 ---
 
@@ -110,9 +106,7 @@ curl -s https://raw.githubusercontent.com/k3d-io/k3d/main/install.sh | bash
 k3d version
 ```
 
-**📸 SCREENSHOT 3 — `k3d version` output**
-
-> `![Screenshot 03](./screenshots/03-k3d-version.png)`
+![Screenshot 3](./screenshots/3.png)
 
 ### Step 2: Create the Cluster
 
@@ -122,10 +116,7 @@ k3d cluster create k3d-sre-lab \
   --agents 0 \
   --k3s-arg "--disable=traefik@server:0"
 ```
-
-**📸 SCREENSHOT 4 — `k3d cluster create` output**
-
-> `![Screenshot 04](./screenshots/04-k3d-cluster-create.png)`
+![Screenshot 4](./screenshots/4.png)
 
 ### Step 3: Verify the Cluster
 
@@ -134,13 +125,7 @@ kubectl get nodes -o wide
 kubectl get pods -A
 ```
 
-**📸 SCREENSHOT 5 — `kubectl get nodes` (node Ready)**
-
-> `![Screenshot 05](./screenshots/05-kubectl-get-nodes.png)`
-
-**📸 SCREENSHOT 6 — `kubectl get pods -A` (system pods Running)**
-
-> `![Screenshot 06](./screenshots/06-kubectl-get-pods-all.png)`
+![Screenshot 5](./screenshots/5.png)
 
 ---
 
@@ -152,9 +137,7 @@ helm repo update
 helm repo list
 ```
 
-**📸 SCREENSHOT 7 — `helm repo list`**
-
-> `![Screenshot 07](./screenshots/07-helm-repo-list.png)`
+![Screenshot 6](./screenshots/6.png)
 
 ### Create the Monitoring Namespace
 
@@ -163,9 +146,7 @@ kubectl create namespace monitoring
 kubectl get namespaces
 ```
 
-**📸 SCREENSHOT 8 — `kubectl get namespaces` with `monitoring`**
-
-> `![Screenshot 08](./screenshots/08-kubectl-get-namespaces.png)`
+![Screenshot 7](./screenshots/7.png)
 
 ---
 
@@ -175,9 +156,7 @@ kubectl get namespaces
 
 Create the file with the provided configuration. This configuration sets `useTestSchema: false` and `volume_enabled: false`, while setting `gateway`, `lokiCanary`, `test`, `chunksCache`, and `resultsCache` to `true`.
 
-**📸 SCREENSHOT 9 — `loki-values.yaml` file contents**
-
-> `![Screenshot 09](./screenshots/09-loki-values-file.png)`
+![Screenshot 8](./screenshots/8.png)
 
 ### Step 2: Install Loki
 
@@ -187,9 +166,7 @@ helm upgrade --install loki grafana/loki \
   --values loki-values.yaml
 ```
 
-**📸 SCREENSHOT 10 — Helm install output for Loki**
-
-> `![Screenshot 10](./screenshots/10-loki-helm-install.png)`
+![Screenshot 9](./screenshots/9.png)
 
 ### Step 3: Verify Loki (Scale Up All Pods)
 
@@ -200,9 +177,7 @@ kubectl get svc -n monitoring
 
 Because all components are enabled, you will see multiple pods spinning up (e.g., `loki-0`, `loki-gateway`, `loki-chunks-cache`, `loki-results-cache`, `loki-canary`, `loki-test`). Confirm they all reach the `Running` state.
 
-**📸 SCREENSHOT 11 — Loki pods and services (all components scaled up)**
-
-> `![Screenshot 11](./screenshots/11-loki-pod-service.png)`
+![Screenshot 10](./screenshots/10.png)
 
 ---
 
@@ -212,9 +187,7 @@ Because all components are enabled, you will see multiple pods spinning up (e.g.
 
 Create the file with the provided configuration. This configures Grafana to connect to Loki via port `3100`.
 
-**📸 SCREENSHOT 12 — `grafana-values.yaml` file contents**
-
-> `![Screenshot 12](./screenshots/12-grafana-values-file.png)`
+![Screenshot 11](./screenshots/11.png)
 
 ### Step 2: Install Grafana
 
@@ -224,9 +197,7 @@ helm upgrade --install grafana grafana/grafana \
   --values grafana-values.yaml
 ```
 
-**📸 SCREENSHOT 13 — Helm install output for Grafana**
-
-> `![Screenshot 13](./screenshots/13-grafana-helm-install.png)`
+![Screenshot 12](./screenshots/12.png)
 
 ### Step 3: Verify Grafana
 
@@ -235,9 +206,7 @@ kubectl get pods -n monitoring
 kubectl get svc -n monitoring
 ```
 
-**📸 SCREENSHOT 14 — Grafana pod and service**
-
-> `![Screenshot 14](./screenshots/14-grafana-pod-service.png)`
+![Screenshot 13](./screenshots/13.png)
 
 ---
 
@@ -247,9 +216,7 @@ kubectl get svc -n monitoring
 
 Create the file with the provided configuration. It sets up pod discovery, relabels metadata into clean Loki streams, and pushes to Loki on port `3100`.
 
-**📸 SCREENSHOT 15 — `alloy-values.yaml` file contents**
-
-> `![Screenshot 15](./screenshots/15-alloy-values-file.png)`
+![Screenshot 14](./screenshots/14.png)
 
 ### Step 2: Install Alloy
 
@@ -259,9 +226,7 @@ helm upgrade --install alloy grafana/alloy \
   --values alloy-values.yaml
 ```
 
-**📸 SCREENSHOT 16 — Helm install output for Alloy**
-
-> `![Screenshot 16](./screenshots/16-alloy-helm-install.png)`
+![Screenshot 15](./screenshots/15.png)
 
 ### Step 3: Verify Alloy
 
@@ -272,9 +237,7 @@ kubectl get daemonsets -n monitoring
 
 Confirm the `alloy` DaemonSet has the desired pods ready.
 
-**📸 SCREENSHOT 17 — Alloy DaemonSet and pod status**
-
-> `![Screenshot 17](./screenshots/17-alloy-daemonset.png)`
+![Screenshot 16](./screenshots/16.png)
 
 ---
 
@@ -286,17 +249,13 @@ Confirm the `alloy` DaemonSet has the desired pods ready.
 kubectl port-forward -n monitoring svc/grafana 3000:80
 ```
 
-**📸 SCREENSHOT 18 — Port forwarding active**
-
-> `![Screenshot 18](./screenshots/18-port-forward-grafana.png)`
+![Screenshot 17](./screenshots/17.png)
 
 ### Step 2: Open in Codespaces
 
 Go to the **Ports** tab, find port `3000`, and click the globe icon to open the forwarded URL.
 
-**📸 SCREENSHOT 19 — Ports tab with Grafana URL**
-
-> `![Screenshot 19](./screenshots/19-codespaces-ports-tab.png)`
+![Screenshot 18](./screenshots/18.png)
 
 ### Step 3: Log In
 
@@ -305,13 +264,9 @@ Go to the **Ports** tab, find port `3000`, and click the globe icon to open the 
 | Username | `admin` |
 | Password | `admin123` |
 
-**📸 SCREENSHOT 20 — Grafana login page**
+![Screenshot 19](./screenshots/19.png)
 
-> `![Screenshot 20](./screenshots/20-grafana-login.png)`
-
-**📸 SCREENSHOT 21 — Grafana home page**
-
-> `![Screenshot 21](./screenshots/21-grafana-home.png)`
+![Screenshot 20](./screenshots/20.png)
 
 ---
 
@@ -321,9 +276,7 @@ Go to the **Ports** tab, find port `3000`, and click the globe icon to open the 
 
 Go to **Connections → Data sources**. Confirm both **Prometheus** and **Loki** are listed and configured.
 
-**📸 SCREENSHOT 22 — Data sources list with Loki**
-
-> `![Screenshot 22](./screenshots/22-grafana-datasources.png)`
+![Screenshot 21](./screenshots/21.png)
 
 ### Step 2: Query Logs in Explore
 
@@ -341,17 +294,13 @@ Or filter by a specific pod:
 {namespace="monitoring", container="loki"}
 ```
 
-**📸 SCREENSHOT 23 — Grafana Explore showing Loki logs**
-
-> `![Screenshot 23](./screenshots/23-grafana-explore-loki.png)`
+![Screenshot 22](./screenshots/22.png)
 
 ### Step 3: Verify Log Ingestion
 
 You should see log lines from various pods (e.g. `alloy`, `loki`, `grafana`). If no logs appear, wait 30–60 seconds for Alloy to discover and ship logs.
 
-**📸 SCREENSHOT 24 — Log results confirming ingestion**
-
-> `![Screenshot 24](./screenshots/24-loki-logs-ingested.png)`
+![Screenshot 23](./screenshots/23.png)
 
 ---
 
@@ -383,10 +332,6 @@ You should see log lines from various pods (e.g. `alloy`, `loki`, `grafana`). If
 | Logs visible in Grafana Explore | ☐ |
 | Port forwarding to Grafana works | ☐ |
 
-**📸 SCREENSHOT 25 — Final state: `kubectl get pods -n monitoring` and Grafana Explore logs**
-
-> `![Screenshot 25](./screenshots/25-final-state.png)`
-
 ---
 
 ## 13. Cleanup
@@ -394,6 +339,8 @@ You should see log lines from various pods (e.g. `alloy`, `loki`, `grafana`). If
 ```bash
 k3d cluster delete k3d-sre-lab
 ```
+
+![Screenshot 24](./screenshots/24.png)
 
 ---
 
