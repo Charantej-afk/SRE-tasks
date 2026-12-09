@@ -35,5 +35,6 @@ service:
 tempoQuery:
   enabled: true
 
+# Set this to false to fix the CRD error
 serviceMonitor:
-  enabled: true
+  enabled: false
