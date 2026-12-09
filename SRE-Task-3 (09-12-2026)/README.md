@@ -16,7 +16,7 @@ The workflow covered:
 - Deploying Tempo with local storage and OTLP receivers.
 - Deploying the OpenTelemetry Collector to process and forward spans to Tempo.
 - Deploying Grafana and configuring Tempo as the sole data source.
-- Accessing the Grafana UI to verify trace ingestion.
+- Accessing the Grafana UI to verify and view ingested API trace requests.
 
 ---
 
@@ -33,8 +33,8 @@ The workflow covered:
 
 ```mermaid
 flowchart LR
-    App["Application (OTel SDK)"] -->|"OTLP (gRPC/HTTP)"| OTel["OpenTelemetry Collector"]
-    OTel -->|"OTLP"| Tempo["Grafana Tempo"]
+    App["Application / Trace Generator"] -->|"OTLP (gRPC/HTTP)"| OTel["OpenTelemetry Collector"]
+    OTel -->|"OTLP gRPC"| Tempo["Grafana Tempo"]
     Grafana["Grafana UI"] -->|"TraceQL / Search"| Tempo
 ```
 
@@ -51,7 +51,7 @@ During the setup, the configuration files were refined to make the lab more focu
 ### Tempo (`tempo-values.yaml`)
 - **Storage Configuration:** The finalized file explicitly defines the `storage.trace` block (`backend: local`, WAL path, and traces path) to ensure Tempo knows exactly where to store data in the container.
 - **Persistence:** Added `persistence: enabled: false` to ensure it runs cleanly in K3d without needing external volume provisioning.
-- **Extra Components:** The original file had `tempoQuery: enabled: false` and `serviceMonitor: enabled: false`. In the finalized file, **both of these are set to `true`**.
+- **Extra Components:** The original file had `tempoQuery: enabled: false` and `serviceMonitor: enabled: false`. In the finalized file, `tempoQuery` is set to `true` to provide the trace UI. However, `serviceMonitor` remains `false` (see Troubleshooting section below).
 
 ---
 
@@ -72,8 +72,7 @@ k3d cluster create trace-lab --servers 1 --agents 0
 kubectl get nodes
 ```
 
-**📸 SCREENSHOT 1 — Codespace terminal showing K3d cluster created and node is Ready**
-> `![Screenshot 1](./Screenshots/1.png)`
+![Screenshot 1](./Screenshots/1.png)
 
 ### Step 2: Helm Repository and Namespace Setup
 
@@ -100,8 +99,7 @@ helm upgrade --install otel-collector open-telemetry/opentelemetry-collector \
   --values otel-traces-values.yaml
 ```
 
-**📸 SCREENSHOT 2 — OTel Collector pod is Running**
-> `![Screenshot 2](./Screenshots/2.png)`
+![Screenshot 2](./Screenshots/2.png)
 
 ### Step 2: Deploy Tempo
 
@@ -118,8 +116,7 @@ Verify Tempo is running:
 kubectl get pods -n monitoring
 ```
 
-**📸 SCREENSHOT 3 — Tempo pod (`tempo-0`) is Running**
-> `![Screenshot 3](./Screenshots/3.png)`
+![Screenshot 3](./Screenshots/3.png)
 
 ### Step 3: Deploy Grafana
 
@@ -131,8 +128,7 @@ helm upgrade --install grafana grafana/grafana \
   --values grafana-values.yaml
 ```
 
-**📸 SCREENSHOT 4 — Grafana pod (`grafana-...`) is Running**
-> `![Screenshot 4](./Screenshots/4.png)`
+![Screenshot 4](./Screenshots/4.png)
 
 ---
 
@@ -147,20 +143,57 @@ kubectl port-forward -n monitoring svc/grafana 3000:80
 ```
 Open the forwarded port from the Codespaces **Ports** tab. Log in with `admin` / `admin123`.
 
-### Step 2: Verify Tempo Data Source and Traces
+### Step 2: Verify Tempo Data Source
 
 1. Go to **Connections → Data sources**. Confirm **Tempo** is the only listed data source.
-2. Go to **Explore**, select **Tempo** as the data source.
-3. Verify the connection is working by exploring the Tempo UI or viewing the trace search tab.
+2. Go to **Explore**, select **Tempo** as the data source. Verify the connection is working by exploring the Tempo UI.
 
-**📸 SCREENSHOT 5 — Grafana Explore showing the Tempo data source successfully queried**
-> `![Screenshot 5](./Screenshots/5.png)`
+![Screenshot 5](./Screenshots/5.png)
+
+### Step 3: View Traces in Grafana
+
+Once your application or trace generator starts sending data to the OTel Collector, the traces will automatically flow into Tempo. 
+
+1. Open **Grafana** and go to **Explore**.
+2. Select **Tempo** as the data source.
+3. Switch the query type to **Search** or **TraceQL** to locate your service (e.g., `{ resource.service.name = "my-api-service" }`).
+4. Click on the Trace ID to open the waterfall view, showing the API request timing, spans, and attributes.
+
+![Screenshot 6](./Screenshots/6.png)
 
 ---
 
-## 7. Conclusion
+## 7. Troubleshooting Encountered During Deployment
 
-This lab successfully demonstrated how to deploy a lightweight distributed tracing stack using K3d, Grafana Tempo, and Grafana. The OpenTelemetry Collector was configured to route spans to Tempo via OTLP gRPC. Grafana was seamlessly integrated with Tempo to allow for trace visualization and querying.
+During the deployment of the Tempo Helm chart, the installation initially failed. Here is the exact error, the root cause, and how it was resolved.
+
+### The Error
+When running the `helm upgrade --install tempo` command, the following error was thrown:
+```text
+level=WARN msg="this chart is deprecated"
+Error: unable to build kubernetes objects from release manifest: resource mapping not found for name: "tempo" namespace: "monitoring" from "": no matches for kind "ServiceMonitor" in version "monitoring.coreos.com/v1"
+ensure CRDs are installed first
+```
+
+### Root Cause
+1. **ServiceMonitor CRD Missing:** The `ServiceMonitor` is a custom resource provided by the **Prometheus Operator**. Because this lightweight K3d cluster is strictly focused on tracing (and does not have Prometheus Operator installed), Kubernetes does not recognize the `monitoring.coreos.com/v1` API version, causing the deployment to fail.
+2. **Deprecation Warning:** Grafana is currently migrating its Helm charts. The `level=WARN msg="this chart is deprecated"` is just an informational warning and does not stop the installation.
+
+### Resolution
+To fix the issue, the `serviceMonitor` functionality was disabled in the `tempo-values.yaml` file, as it is not required for Tempo to receive and store traces. 
+
+In the finalized `tempo-values.yaml`, we explicitly set:
+```yaml
+serviceMonitor:
+  enabled: false
+```
+After applying this change, the Helm installation succeeded, and the Tempo pod started successfully.
+
+---
+
+## 8. Conclusion
+
+This lab successfully demonstrated how to deploy a lightweight distributed tracing stack using K3d, Grafana Tempo, and Grafana. The OpenTelemetry Collector was configured to route spans to Tempo via OTLP. Grafana was seamlessly integrated with Tempo to allow for trace visualization and API request querying. The troubleshooting process also highlighted the importance of understanding CRD dependencies when deploying Helm charts in lightweight Kubernetes environments.
 
 ---
 **Tools used:** K3d | Kubernetes | Helm | Grafana Tempo | OpenTelemetry | Grafana
