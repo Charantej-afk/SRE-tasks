@@ -1,9 +1,9 @@
 # Kubernetes SRE Tracing Lab: OpenTelemetry, Tempo & Grafana
 
-**Author:** `<Your Name>`
-**Repository:** `<your-repo-name>`
+**Author:** `Charantej Akri Byna`
+**Repository:** `SRE-Task`
 **Environment:** GitHub Codespaces
-**Date:** `<date>`
+**Date:** `09-12-2026`
 
 ---
 
