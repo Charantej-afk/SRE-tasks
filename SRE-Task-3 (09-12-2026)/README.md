@@ -1,9 +1,9 @@
 # Kubernetes SRE Tracing Lab: OpenTelemetry, Tempo & Grafana
 
-**Author:** `Charantej Akri Byna`
-**Repository:** `SRE-Task`
+**Author:** `<Your Name>`
+**Repository:** `<your-repo-name>`
 **Environment:** GitHub Codespaces
-**Date:** `09-12-2026`
+**Date:** `<date>`
 
 ---
 
@@ -40,12 +40,18 @@ flowchart LR
 
 ---
 
-## 3. File Differences & Modifications
+## 3. File Configuration Differences
 
-To ensure a clean deployment, the YAML files provided in this repository have been modified from the original drafts:
+During the setup, the configuration files were refined to make the lab more focused and to strictly follow the requirements. Here are the key differences between the initial files and the finalized versions:
 
-1. **Tempo Extra Components:** The last two options in `tempo-values.yaml` (`tempoQuery` and `serviceMonitor`) have been explicitly set to `true` as requested.
-2. **OTel Pipelines:** The OTel Collector config has been trimmed to route traces to Tempo, while metrics and logs are only sent to the debug exporter.
+### OpenTelemetry Collector (`otel-traces-values.yaml`)
+- **Exporter Naming:** The original file named the Tempo exporter `otlp_grpc/tempo`. The finalized file simplifies this to `otlp/tempo`.
+- **Pipelines Added:** The finalized file explicitly adds `metrics` and `logs` pipelines, routing them to the `debug` exporter. This ensures that if metrics or logs are sent to the collector, they won't crash it, even though we are only storing traces in Tempo.
+
+### Tempo (`tempo-values.yaml`)
+- **Storage Configuration:** The finalized file explicitly defines the `storage.trace` block (`backend: local`, WAL path, and traces path) to ensure Tempo knows exactly where to store data in the container.
+- **Persistence:** Added `persistence: enabled: false` to ensure it runs cleanly in K3d without needing external volume provisioning.
+- **Extra Components:** The original file had `tempoQuery: enabled: false` and `serviceMonitor: enabled: false`. In the finalized file, **both of these are set to `true`**.
 
 ---
 
@@ -71,7 +77,7 @@ kubectl get nodes
 
 ### Step 2: Helm Repository and Namespace Setup
 
-Add the Grafana Helm repository and create the `monitoring` namespace for our tracing stack.
+Add the Grafana and OpenTelemetry Helm repositories, then create the `monitoring` namespace.
 
 ```bash
 helm repo add grafana https://grafana.github.io/helm-charts
@@ -145,7 +151,7 @@ Open the forwarded port from the Codespaces **Ports** tab. Log in with `admin` /
 
 1. Go to **Connections → Data sources**. Confirm **Tempo** is the only listed data source.
 2. Go to **Explore**, select **Tempo** as the data source.
-3. You can verify the connection is working by exploring the Tempo UI or viewing the trace search tab.
+3. Verify the connection is working by exploring the Tempo UI or viewing the trace search tab.
 
 **📸 SCREENSHOT 5 — Grafana Explore showing the Tempo data source successfully queried**
 > `![Screenshot 5](./Screenshots/5.png)`
