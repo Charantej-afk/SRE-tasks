@@ -32,8 +32,9 @@ service:
   type: ClusterIP
   port: 3200
 
+# Set this to false to fix the CRD error
 tempoQuery:
-  enabled: true
+  enabled: false
 
 # Set this to false to fix the CRD error
 serviceMonitor:
