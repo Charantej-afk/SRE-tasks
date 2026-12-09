@@ -44,10 +44,8 @@ flowchart LR
 
 To ensure a clean deployment, the YAML files provided in this repository have been modified from the original drafts:
 
-1. **Comments Removed:** All inline comments and explanations have been stripped from the `.yaml` files to make them production-ready and easier to read.
-2. **Grafana Data Sources:** The original `grafana-values.yaml` included Prometheus and Loki. These have been removed so that **Tempo is the only configured data source**, keeping the lab focused strictly on tracing.
-3. **Tempo Extra Components:** The last two options in `tempo-values.yaml` (`tempoQuery` and `serviceMonitor`) have been explicitly set to `true` as requested.
-4. **OTel Pipelines:** The OTel Collector config has been trimmed to route traces to Tempo, while metrics and logs are only sent to the debug exporter.
+1. **Tempo Extra Components:** The last two options in `tempo-values.yaml` (`tempoQuery` and `serviceMonitor`) have been explicitly set to `true` as requested.
+2. **OTel Pipelines:** The OTel Collector config has been trimmed to route traces to Tempo, while metrics and logs are only sent to the debug exporter.
 
 ---
 
