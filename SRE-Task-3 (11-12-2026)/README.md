@@ -320,7 +320,8 @@ python3 simulate.py
 
 ![Screenshot 9](./Screenshots/9.png)
 ![Screenshot 10](./Screenshots/10.png)
-
+![Screenshot 11](./Screenshots/11.png)
+![Screenshot 12](./Screenshots/12.png)
 ---
 
 ## 8. Conclusion
