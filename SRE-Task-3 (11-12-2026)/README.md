@@ -195,9 +195,11 @@ This Python script uses only built-in libraries to send data to all three backen
 In a **new terminal tab** in Killercoda, forward the necessary ports to your local environment:
 
 ```bash
-kubectl port-forward -n monitoring svc/prometheus-pushgateway 9091:9091 &
-kubectl port-forward -n monitoring svc/loki 3100:3100 &
-kubectl port-forward -n monitoring svc/otel-collector-opentelemetry-collector 4318:4318 &
+nohup kubectl port-forward -n monitoring svc/prometheus-pushgateway 9091:9091 > /dev/null 2>&1 &
+
+nohup kubectl port-forward -n monitoring svc/loki 3100:3100 > /dev/null 2>&1 &
+
+nohup kubectl port-forward -n monitoring svc/otel-collector-opentelemetry-collector 4318:4318 > /dev/null 2>&1 &
 ```
 *(Keep this terminal open).*
 
