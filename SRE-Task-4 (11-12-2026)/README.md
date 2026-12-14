@@ -323,8 +323,51 @@ python3 simulate.py
 ![Screenshot 11](./Screenshots/11.png)
 ![Screenshot 12](./Screenshots/12.png)
 ---
+## 8. Troubleshooting & Errors Encountered
 
-## 8. Conclusion
+During the deployment and execution of this lab, several issues were encountered due to the resource-constrained nature of the Killercoda environment and Helm chart defaults. Here is how they were resolved:
+
+### 1. Loki Chunks Cache Stuck in `Pending`
+- **Error:** `0/2 nodes are available: 2 Insufficient memory.`
+- **Cause:** The Loki `chunksCache` (Memcached) requires a significant amount of RAM. The Killercoda nodes ran out of allocatable memory, preventing Kubernetes from scheduling the pod.
+- **Resolution:** Disabled the chunks cache (`chunksCache.enabled: false`) in `loki-values.yaml` to free up memory for the core components.
+
+### 2. Tempo Health Probes Failed (503)
+- **Error:** `Readiness probe failed: HTTP probe failed with statuscode: 503` and `Liveness probe failed: 503`.
+- **Cause:** In single-binary mode, Tempo takes 30-60 seconds to initialize its ring and WAL. The default Kubernetes probes were too aggressive and kept restarting the pod before it could finish booting.
+- **Resolution:** Increased the `initialDelaySeconds` and `failureThreshold` for both liveness and readiness probes.
+
+### 3. Background Port-Forwards Failed Immediately (`Exit 1`)
+- **Error:** The `nohup kubectl port-forward` commands exited with code `1`.
+- **Cause:** Incorrect service names. For example, using `loki` instead of `loki-gateway`, or missing the `prometheus-` prefix on the Pushgateway service.
+- **Resolution:** Ran `kubectl get svc -n monitoring` to find the exact generated service names and updated the port-forward commands accordingly.
+
+### 4. Grafana DNS Lookup Failed for Loki
+- **Error:** `dial tcp: lookup loki.monitoring.svc.cluster.local on 10.96.0.10:53: no such host`
+- **Cause:** The `grafana-values.yaml` was pointing to a service named `loki`, but because the gateway was initially enabled, the actual service was named `loki-gateway`.
+- **Resolution:** Updated the Grafana datasource URL to point to the correct service name, and later bypassed the gateway entirely by exposing the Loki pod directly.
+
+### 5. Python Script Logs Failed (`502 Bad Gateway`)
+- **Error:** The script successfully sent metrics and traces, but logs returned a `502 Bad Gateway`.
+- **Cause:** The `loki-gateway` could not route the logs to the backend because `loki-values.yaml` was set to Monolithic mode, but the read, write, and backend replicas were set to `0`.
+- **Resolution:** Disabled the gateway entirely (`gateway.enabled: false`) in `loki-values.yaml` and connected directly to the `loki` service on port `3100`.
+
+### 6. Loki Pod Not Created (`NotFound`)
+- **Error:** `Error from server (NotFound): pods "loki-0" not found`
+- **Cause:** A misconfiguration in the `loki-values.yaml` mixed Monolithic mode settings with distributed component settings, causing the Helm chart to deploy the caches but fail to deploy the actual Loki server pod.
+- **Resolution:** Cleaned up the values file to strictly use `deploymentMode: SingleBinary` and explicitly disabled the read/write/backend replicas.
+
+### 7. Loki CrashLoopBackOff (Read-Only File System)
+- **Error:** `mkdir /var/loki: read-only file system`
+- **Cause:** Because persistence was disabled, Kubernetes mounted the container's root filesystem as read-only. Loki attempted to create its data directory (`/var/loki`) and crashed.
+- **Resolution:** Added an `emptyDir` volume in `loki-values.yaml` and mounted it to `/var/loki` so Loki has a writable temporary directory.
+
+### 8. Git Commit Ignored Folder Rename
+- **Error:** After renaming a folder using `mv`, running `git commit` resulted in "no changes added to commit".
+- **Cause:** Git does not automatically track folder renames. It saw the old folder as "deleted" and the new one as "untracked", but they were not staged.
+- **Resolution:** Ran `git add .` before committing to stage the deletions and the new directory.
+---
+## 9. Conclusion
 
 This lab successfully demonstrated a complete observability pipeline in a Killercoda Kubernetes cluster. Prometheus, Loki, and Tempo were deployed and integrated into Grafana. A lightweight Python script simulated metrics, logs, and traces, proving the end-to-end data flow.
 
