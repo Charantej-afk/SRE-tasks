@@ -20,14 +20,13 @@ api_requests_total{{service="my-api", method="GET"}} {random.randint(1, 100)}
 # --- 2. Send a Log to Loki ---
 def send_log():
     url = "http://localhost:3100/loki/api/v1/push"
-    # Loki requires timestamps in nanoseconds
     now_ns = str(int(time.time() * 1e9))
     payload = {
         "streams": [
             {
                 "stream": {"job": "simulation_job", "level": "info"},
                 "values": [
-                    [now_ns, "This is a simulated log message from the API."]
+                    [now_ns, f"This is a simulated log message at {time.strftime('%X')}."]
                 ]
             }
         ]
@@ -84,9 +83,24 @@ def send_trace():
     except Exception as e:
         print(f"[Traces] Failed: {e}")
 
+# --- Main Loop ---
 if __name__ == "__main__":
-    print("Starting simulation...")
-    send_metric()
-    send_log()
-    send_trace()
-    print("Simulation complete. Check Grafana!")
+    print("Starting continuous simulation... (Press Ctrl+C to stop)")
+    
+    try:
+        while True:
+            print(f"\n--- Starting 30-second transmission burst at {time.strftime('%X')} ---")
+            burst_start_time = time.time()
+            
+            # Loop for 30 seconds
+            while time.time() - burst_start_time < 30:
+                send_metric()
+                send_log()
+                send_trace()
+                time.sleep(2) # Wait 2 seconds before sending the next batch
+                
+            print(f"\n--- Burst complete. Sleeping for 2 minutes... ---")
+            time.sleep(120) # Sleep for 120 seconds (2 minutes)
+            
+    except KeyboardInterrupt:
+        print("\n\nSimulation stopped by user. Exiting.")
