@@ -7,7 +7,7 @@ A collection of hands-on Site Reliability Engineering labs focused on Kubernetes
 | Lab | Date | Focus | Technologies |
 |---|---|---|---|
 | [SRE Task 1](./SRE-Task-1%20(02-12-2026)/README.md) | 02-12-2026 | Kubernetes metrics monitoring | K3d, Prometheus, Node Exporter, Kube State Metrics, Grafana |
-| [SRE Task 2](./SRE-Task-2%20(04-12-2026)/README.md) | 04-12-2026 | Kubernetes log aggregation | Loki, Grafana Alloy, Grafana |
+| [SRE Task 2](./SRE-Task-2%20(04-12-2026)/README.md) | 04-12-2026 | Kubernetes log aggregation | Loki, Alloy, Grafana |
 | [SRE Task 3](./SRE-Task-3%20(09-12-2026)/README.md) | 09-12-2026 | Distributed tracing | OpenTelemetry, Tempo, Grafana |
 | [SRE Task 4](./SRE-Task-4%20(11-12-2026)/README.md) | 11-12-2026 | Unified observability stack | Prometheus, Loki, Tempo, OpenTelemetry, Grafana |
 
