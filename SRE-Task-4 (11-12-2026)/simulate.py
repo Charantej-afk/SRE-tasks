@@ -17,16 +17,17 @@ api_requests_total{{service="my-api", method="GET"}} {random.randint(1, 100)}
     except Exception as e:
         print(f"[Metrics] Failed: {e}")
 
-# --- 2. Send a Log to Loki ---
+# --- 2. Send a Log to Alloy (which forwards to Loki) ---
 def send_log():
-    url = "http://localhost:3100/loki/api/v1/push"
+    # CHANGED: Point to Alloy on port 9999 instead of Loki on 3100
+    url = "http://localhost:9999/loki/api/v1/push"
     now_ns = str(int(time.time() * 1e9))
     payload = {
         "streams": [
             {
-                "stream": {"job": "simulation_job", "level": "info"},
+                "stream": {"job": "python-simulation", "source": "alloy-proxy"},
                 "values": [
-                    [now_ns, f"This is a simulated log message at {time.strftime('%X')}."]
+                    [now_ns, f"This log came from Python, went through Alloy, and landed in Loki at {time.strftime('%X')}."]
                 ]
             }
         ]
@@ -34,7 +35,7 @@ def send_log():
     req = urllib.request.Request(url, data=json.dumps(payload).encode('utf-8'), headers={"Content-Type": "application/json"}, method='POST')
     try:
         with urllib.request.urlopen(req) as response:
-            print(f"[Logs] Sent successfully. Status: {response.status}")
+            print(f"[Logs] Sent to Alloy successfully. Status: {response.status}")
     except Exception as e:
         print(f"[Logs] Failed: {e}")
 
